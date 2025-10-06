@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # Angular frontend
+  frontend:
+    build:
+      context: ./CNIFront       # chemin vers votre projet Angular
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"               # Angular accessible sur localhost:4200
+    depends_on:
+      - backend
+
+  # Spring Boot backend
+  backend:
+    build:
+      context: ./demo           # chemin vers votre projet Spring Boot
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"             # backend sur localhost:8080
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://root:example@mongo:27017/authdb?authSource=admin
+      SERVER_PORT: 8080
+      SECURITY_JWT_SECRET_KEY: 924ecc13f7989604e70ae619eb10ceb44976ac528a4bd4fe3af9110275575221
+      SECURITY_JWT_EXPIRATION_TIME: 3600000
+    depends_on:
+      - mongo
+
+  # MongoDB database
+  mongo:
+    image: mongo:7.0.4           # version stable
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: authdb
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
